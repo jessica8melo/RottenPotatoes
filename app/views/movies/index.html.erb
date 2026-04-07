@@ -1,2 +1,9 @@
-<h1>Movies#index</h1>
-<p>Find me in app/views/movies/index.html.erb</p>
+<h1>movies</h1>
+
+<div id="movies">
+  <% @movies.each do |movie| %>
+    <div>
+      <%= link_to movie.title, movie_path(movie.id) %>
+    </div>
+  <% end %>
+</div>
