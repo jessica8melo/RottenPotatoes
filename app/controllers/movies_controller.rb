@@ -1,6 +1,6 @@
 class MoviesController < ApplicationController
-  before_action :set_movie, only: %i[ show edit update ]
-  
+  before_action :set_movie, only: [:show, :edit, :update, :destroy]
+
   def index
     @movies = Movie.all
   end
@@ -15,10 +15,14 @@ class MoviesController < ApplicationController
   def create
     @movie = Movie.new(movie_params)
 
-    if @movie.save
-      redirect_to movies_path
-    else
-      render :new, status: :unprocessable_entity
+    respond_to do |format|
+      if @movie.save
+        format.html { redirect_to @movie, notice: "Movie was successfully created." }
+        format.json { render :show, status: :created, location: @movie }
+      else
+        format.html { render :new, status: :unprocessable_entity }
+        format.json { render json: @movie.errors, status: :unprocessable_entity }
+      end
     end
   end
 
@@ -26,16 +30,23 @@ class MoviesController < ApplicationController
   end
 
   def update
-    if @movie.update(movie_params)
-      redirect_to movies_path
-    else
-      render :edit, status: :unprocessable_entity
+    respond_to do |format|
+      if @movie.update(movie_params)
+        format.html { redirect_to @movie, notice: "Movie was successfully updated." }
+        format.json { render :show, status: :ok, location: @movie }
+      else
+        format.html { render :edit, status: :unprocessable_entity }
+        format.json { render json: @movie.errors, status: :unprocessable_entity }
+      end
     end
   end
 
   def destroy
     @movie.destroy
-    redirect_to movies_path
+    respond_to do |format|
+      format.html { redirect_to movies_path, notice: "Movie was successfully destroyed." }
+      format.json { render :index, status: :ok }
+    end
   end
 
   private
@@ -43,6 +54,6 @@ class MoviesController < ApplicationController
       @movie = Movie.find(params[:id])
     end
     def movie_params
-      params.expect(movie: [:title])
+      params.require(:movie).permit(:title, :rating, :description, :release_date)
     end
 end
