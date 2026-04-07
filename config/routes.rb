@@ -11,4 +11,6 @@ Rails.application.routes.draw do
   put "/movies/:id", to: "movies#update"
 
   delete "/movies/:id", to: "movies#destroy"
+
+  # could also use "resources :movies"
 end
